@@ -178,6 +178,53 @@ HARNESS_NOTES: list[HarnessProfile] = [
         reliability="Reliable for appropriately-scoped tasks. Timeout is the "
                     "primary failure mode. Retry with tighter scope usually works.",
     ),
+    HarnessProfile(
+        name="MiniMax Code (mcode)",
+        cli_path="mcode",
+        best_for=["agentic_coding", "subagent_dispatch", "publishing", "multi_repo", "background_lanes"],
+        poor_for=["when_token_plan_spent", "when_byok_out_of_balance"],
+        notes=(
+            "The harness this entry is written in. Dispatches subagents via task(model=...); "
+            "custom providers require an explicit thinking effort. 2026-12-29: DeepSeek returned "
+            "402 Insufficient Balance and MiniMax hit the Token Plan limit (2056); fell back to "
+            "local models and direct work. Durable paper trail in fleet-handoff/NOTES.md."
+        ),
+        session_mgmt="Session-based with automatic compaction; NOTES.md and the mailbox carry "
+                     "state across sessions.",
+        speed="Fast dispatch; lanes run in the background and auto-resume the owner.",
+        reliability="Provider quota/balance is the primary failure mode; route around to local "
+                    "models (ollama/pi) when cloud minds are down.",
+    ),
+    HarnessProfile(
+        name="pi (local agent)",
+        cli_path="pi",
+        best_for=["local_model_quests", "ollama_driving", "bounded_local_tasks"],
+        poor_for=["stdin_prompts", "open_ended_planning"],
+        notes=(
+            "Reads no stdin; the fleet runner passes the quest as its last argument. Drives "
+            "ollama/qwen3-coder-next. As an open planner it answered in prose and produced no "
+            "files (quest 045 rev 4) — replaced by a script executor for the playtest."
+        ),
+        session_mgmt="--no-session ephemeral; -p print mode; --model provider/id.",
+        speed="Local and model-bound; no network cost; speed tracks the chosen model.",
+        reliability="Planner prose-only failure on open tasks; use for bounded local work.",
+    ),
+    HarnessProfile(
+        name="evaluate (TypeSafe Jev MCP)",
+        cli_path="/usr/local/bin/evaluate",
+        best_for=["typed_decisions", "fast_routing", "guardrails", "scoring"],
+        poor_for=["prose", "code", "images_via_mcp", "long_state"],
+        notes=(
+            "MCP server exposing one tool, 'evaluate'; key read from ~/.bashrc TYPESAFE_API_KEY. "
+            "Median 120 ms; noul/choice/score answers with probabilities; no seed parameter. "
+            "Helper: fleet-handoff/typesafe-eval.py. Probe: reports/typesafe-evaluate-probe.md."
+        ),
+        session_mgmt="Stateless per call; spawn 'evaluate mcp' over stdio (JSON-RPC).",
+        speed="Fast: 70-500 ms typical; batching and items amortize.",
+        reliability="~33k-token state returns 400 max_tokens_exceeded; images treated as text "
+                    "via MCP.",
+    ),
+
 ]
 
 

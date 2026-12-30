@@ -367,6 +367,104 @@ _DEFAULT_MODELS: list[ModelProfile] = [
         channel=None,
         temperature=0.3,
     ),
+    # ─── Fleet additions, 2026-12-29 (measured in the GLn / NVFP4 / Gettysburg / UNO Q work) ───
+    # Costs marked (est.) are rough blended estimates, not invoices. Local = electricity only.
+    ModelProfile(
+        name="MINIMAX_M3_1_FLASH",
+        provider="MiniMax",
+        voice_character=VoiceCharacter.COST_EFFECTIVE,
+        tempo_bpm=(120, 180),
+        strengths=["workhorse", "mid_level", "code", "affordable", "subagent_lanes"],
+        weaknesses=["deep_reasoning", "hard_audits"],
+        cost_per_1k_tokens=0.0002,
+        failure_modes="Token Plan usage limit (2056) when the subscription quota is spent; "
+                      "waits for renewal. Verified on the task route 2026-12-29 as the affordable "
+                      "mid-level workhorse when DeepSeek was out of balance. (cost est.)",
+        channel=None,
+        temperature=0.7,
+    ),
+    ModelProfile(
+        name="MINIMAX_M4",
+        provider="MiniMax",
+        voice_character=VoiceCharacter.KURZWEIL,
+        tempo_bpm=(50, 80),
+        strengths=["deep_audit", "formal_reasoning", "long_context", "statement_fidelity"],
+        weaknesses=["cost", "speed"],
+        cost_per_1k_tokens=0.002,
+        failure_modes="Deep-audit mind; ran the GLn statement and conditionality audits. "
+                      "Token Plan limited at times; reserve for hard tracing. (cost est.)",
+        channel=None,
+        temperature=0.3,
+    ),
+    ModelProfile(
+        name="QWEN3_MAX",
+        provider="Alibaba",
+        voice_character=VoiceCharacter.BUILD_INTELLIGENCE,
+        tempo_bpm=(60, 100),
+        strengths=["architecture", "math_synthesis", "high_level_planning", "strategy"],
+        weaknesses=["cost", "bulk_tasks"],
+        cost_per_1k_tokens=0.002,
+        failure_modes="High-level driver (alibaba-cloud provider, added 2026-12-29). Spend on "
+                      "judgment and synthesis, not bulk lanes; wrote the fleet north-star. (cost est.)",
+        channel=None,
+        temperature=0.7,
+    ),
+    ModelProfile(
+        name="GPT_OSS_120B",
+        provider="Groq (openai)",
+        voice_character=VoiceCharacter.ANALOG_SYNTH,
+        tempo_bpm=(150, 200),
+        strengths=["fast_experiments", "quick_probes", "reasoning", "cheap"],
+        weaknesses=["effort_routing", "deep_long_context"],
+        cost_per_1k_tokens=0.0002,
+        failure_modes="Fast on Groq. The task-model override rejected effort 'low' and 'medium' "
+                      "for this model on 2026-12-29; route via a supported effort or the direct "
+                      "API. Good for fast experiments. (cost est.)",
+        channel=None,
+        temperature=0.7,
+    ),
+    ModelProfile(
+        name="JEV_TYPESAFE",
+        provider="TypeSafe",
+        voice_character=VoiceCharacter.PRECISION,
+        tempo_bpm=(160, 200),
+        strengths=["typed_decisions", "noul", "choice", "score", "routing", "guardrails"],
+        weaknesses=["prose", "code", "images_via_mcp", "long_state"],
+        cost_per_1k_tokens=0.0001,
+        failure_modes="No seed parameter; small run-to-run spread except borderline scores "
+                      "(+/-0.12). Images not usable via MCP; ~33k-token state returns 400 "
+                      "max_tokens_exceeded. Median 120 ms over 27 calls (2026-12-29 probe). "
+                      "Returns probabilities you can branch on, not text. (cost est.)",
+        channel=None,
+        temperature=0.0,
+    ),
+    ModelProfile(
+        name="DORY2_4B_NVFP4",
+        provider="NVIDIA (local)",
+        voice_character=VoiceCharacter.COST_EFFECTIVE,
+        tempo_bpm=(60, 120),
+        strengths=["edge_inference", "quantized", "local", "zero_cost"],
+        weaknesses=["depth", "untested_on_unoq"],
+        cost_per_1k_tokens=0.0,
+        failure_modes="NVIDIA Nemotron Labs Dory2.0-4B, NVFP4 + GGUF on the Thor. Edge-relevant "
+                      "for the UNO Q (4 GB, no NPU). Not yet run on the board — untested there.",
+        channel=None,
+        temperature=0.7,
+    ),
+    ModelProfile(
+        name="QWEN4_35B_A3B",
+        provider="Alibaba (local)",
+        voice_character=VoiceCharacter.VERSATILE,
+        tempo_bpm=(100, 160),
+        strengths=["local", "vision_canary", "adjudication", "zero_cost"],
+        weaknesses=["cloud_depth"],
+        cost_per_1k_tokens=0.0,
+        failure_modes="Local Ollama canary on the Thor; plays the skeptic and adjudicates "
+                      "Gettysburg playtests. Vision-capable; free on the box.",
+        channel=None,
+        temperature=0.7,
+    ),
+
     # ─── Harness Performance Notes ────────────────────────────
     # These are not models but harnesses. Performance observations
     # from real field usage during Aug 2026 operations.

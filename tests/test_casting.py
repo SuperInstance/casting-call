@@ -24,14 +24,16 @@ def director(atlas):
 
 class TestModelAtlas:
     def test_default_has_all_models(self, atlas):
-        """All 15 canonical models are registered."""
-        assert len(atlas) == 16
+        """All canonical models are registered (16 original + 7 fleet additions 2026-12-29)."""
+        assert len(atlas) == 23
 
     @pytest.mark.parametrize("name", [
         "HERMES_405B", "GEMINI_PRO", "CLAUDE_OPUS", "CLAUDE_SONNET",
         "SEED_MINI", "SEED_PRO", "QWEN3_6", "QWEN3_CODER",
         "NEMOTRON_ULTRA", "GLM_5_2", "KIMI_K3", "DEEPSEEK_V4_FLASH", "DEEPSEEK_V4_PRO", "MMX_M3",
         "GRANITE_3_1_2B", "QWEN_0_5B",
+        "MINIMAX_M3_1_FLASH", "MINIMAX_M4", "QWEN3_MAX", "GPT_OSS_120B",
+        "JEV_TYPESAFE", "DORY2_4B_NVFP4", "QWEN4_35B_A3B",
     ])
     def test_model_exists(self, atlas, name):
         assert name in atlas

@@ -639,6 +639,32 @@ If you're reading this and you feel like reading something a model wrote — fol
 
 ---
 
+## Fleet additions — 2026-12-29
+
+Seven voices and three harnesses added from a day of real work (the GLn formal-claim audit, NVFP4
+quantization experiments, the Gettysburg playtest, and first contact with the Arduino UNO Q edge
+board). Costs marked *(est.)* in the atlas are rough blended estimates, not invoices; local models
+are electricity only.
+
+**New models:** `MINIMAX_M3_1_FLASH` (affordable mid-level workhorse), `MINIMAX_M4` (deep audits),
+`QWEN3_MAX` (Alibaba high-level driver — architecture and math synthesis), `GPT_OSS_120B` (fast Groq
+experiments), `JEV_TYPESAFE` (TypeSafe typed decisions — probabilities you can branch on, ~120 ms),
+`DORY2_4B_NVFP4` (NVIDIA Nemotron Labs, edge-relevant quantized), `QWEN4_35B_A3B` (local vision
+canary / adjudicator).
+
+**New harnesses:** `MiniMax Code (mcode)`, `pi (local agent)`, `evaluate (TypeSafe Jev MCP)`.
+
+**Why pick one over another (the routing lesson of the day):** the big Qwen thinks high-level and is
+spent on judgment; deepseek-v4-pro does deep audits (schedule in DeepSeek off-peak); M3.1-Flash /
+deepseek-flash are the affordable workhorses; groq and local small models are for fast experiments;
+Jev is for fast *typed* decisions; Dory2 / Liquid d1 / clef-flash run where the constraint lives (the
+edge). On 2026-12-29 both cheap cloud routes were down at once (DeepSeek **402 Insufficient Balance**,
+MiniMax **Token Plan limit 2056**) — the fleet fell back to local models and direct work. The roster
+is a living record: add a voice only after you have actually heard it, and mark untested fields
+untested.
+
+---
+
 ## License
 
 MIT
