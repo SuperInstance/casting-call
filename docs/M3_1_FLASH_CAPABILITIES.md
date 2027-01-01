@@ -307,12 +307,22 @@ parse error as *UNKNOWN*, never as *ABSENT*.
 
 ### Local models — cast them for
 
-**`qwen3-coder-next:latest`** (ollama, 51 GB, 262,144 ctx, running 100% GPU on the
-Thor) is the local workhorse and is already wired into `pi`:
+**`qwen3-coder-next:latest`** (ollama, 51 GB, running 100% GPU on the Thor) is the local
+workhorse and is already wired into `pi`:
 
 ```bash
 pi -p --model ollama/qwen3-coder-next:latest --no-session
 ```
+
+> **AMENDED 2027-01-01T09:55Z — the context figure needs a distinction.** The Modelfile
+> declares a **262,144** context, but a **live** ollama session on this box runs at
+> **16,384** (`ollama ps` shows `CONTEXT 16384` while the model is loaded). Both numbers are
+> true and they are about different things: 262,144 is what the model can be *asked* for,
+> 16,384 is what the running session is actually *using*. Plan for the running value — a
+> prompt sized to 262k will be silently truncated at 16k, and a truncation that looks like a
+> model failure is really a context failure.
+> Evidence: `fleet-kb/evidence/2027-01-01/model-inventory.txt` (`ollama ps` and
+> `ollama show`, captured with the capture header).
 
 Reach for it when the task is bounded and the network cost is worth avoiding. Its
 known limit, recorded in this repo's own harness notes: **as an open planner it
