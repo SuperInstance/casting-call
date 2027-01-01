@@ -330,6 +330,15 @@ answered in prose and produced no files** (quest 045 rev 4) — it was replaced 
 script executor for the playtest (`casting_call/harness_notes.py:199-211`). So:
 local models for *bounded* local work, not for planning.
 
+> **MEASURED 2027-01-01T12:30Z — it was given a bounded enumeration task and the result is
+> now measured against an independent census. See [Appendix B](#appendix-b-qwen3-coder-next-measured-on-a-real-task--the-fleets-own-pr-census).**
+> The short version: **58 of its 60 rows were exactly right and it fabricated nothing**, but it
+> **missed 24 open PRs** (it scanned 500 of 5,754 repos and did not say so), it **wrote the CI
+> verdicts into the wrong column** so the `CI` column reads empty, its **"0 repos with no
+> workflows"** was **false** (the real count is 10), and its **stdout was empty** even though it
+> was told to print the totals. **Accurate per item, incomplete in enumeration, and
+> undisciplined about its own schema.** Give it the set, not the search.
+
 **Muse** — the model's conversion support exists in this tree
 (`llama.cpp/conversion/muse_glimmer.py`, `muse_spark.py`, and the `muse-spark.jinja`
 chat template), and `pi` still carries a `glimmer` provider pointing at
@@ -458,3 +467,90 @@ Three concrete rules came out of it:
 | Local model wiring and limitations | `~/.pi/agent/models.json`, `casting_call/harness_notes.py:199-211` (pi entry), `ollama ps` |
 | Local endpoints probed directly | `curl 127.0.0.1:{8001,8003,8005,11434}/v1/models` → 8001/8003/8005 down, 11434 up |
 | Git state of this repo | `casting-call`, branch `main`, HEAD `e84967e`, working tree clean at time of writing |
+---
+
+## Appendix B: qwen3-coder-next, measured on a real task — the fleet's own PR census
+
+*Measured 2027-01-01. This is the evidence behind the "local models for bounded work" rule above,
+and it is deliberately measured rather than asserted.*
+
+### The task
+
+A bounded, mechanical, quota-free inventory: **"produce a complete census of every OPEN pull
+request across the SuperInstance GitHub organisation, with its CI state"**, written to one named
+markdown file, with the rules: every fact from the `gh` API, no guessing, no blanks filled in,
+record a repo as ERROR and keep going if one call fails, and print the totals to stdout.
+
+Run as:
+
+```bash
+pi -p --model ollama/qwen3-coder-next:latest --no-session < prompt.txt
+```
+
+### What it produced — and what root measured against it
+
+Root took an **independent census** of every open PR in the org via the GitHub search API
+(`search/issues?q=org:SuperInstance+is:pr+is:open`, paginated) **11 minutes earlier**, then
+compared the two files field by field.
+
+| Measure | Result |
+|---|---|
+| Did it complete the task? | **Yes** — the file was written, 10,121 bytes, with a header, 60 PR rows and a totals section |
+| Rows exactly right | **58 of 60** — repo, PR number, title, branch, head sha and draft flag: **zero field-level disagreements** |
+| Fabricated PRs | **ZERO** |
+| Open PRs missed | **24** — root's earlier census had 24 that it does not list |
+| Repos it says it scanned | **500** — the org has **5,754** |
+| `mergeable_state` column | **never fetched** — the CI verdicts were written into it instead |
+| `CI` column | **empty on all 58 shared rows** — the verdicts sit one column to the left |
+| "Repos with no workflows" | **reported 0** — the fleet's CI-inception lane measured **10 repos with no `.github/workflows` directory at all** |
+| stdout | **0 bytes** — it was told to print the totals, and printed nothing |
+
+### The two rows that look wrong, and are not
+
+Two rows appear in its file but not in root's earlier census: `qroom#15` and `relay-receipt#1`.
+**Neither is a fabrication.** `qroom#15` is real and open (the LAN-tier PR, opened *after* root's
+snapshot); `relay-receipt#1` is real and has since been merged. **A snapshot can only be as fresh
+as its timestamp** — comparing a later census against an earlier one and calling the difference
+an error is how a verification report ends up certifying a falsehood.
+
+### The profile this earns
+
+**Accurate per item, incomplete in enumeration, and undisciplined about its own schema.**
+
+- **What it is good at**: fetching, reading a JSON payload, and writing rows. Every field it
+  actually fetched was correct, including eight-character git shas and draft flags.
+- **What it is not good at**: *knowing when it has covered the set.* It stopped at 500 repos and
+  reported success. It has no notion of "there are more, and I did not look" — the failure is
+  **silent and unbounded**, not a clean stop.
+- **The schema trap is the expensive one.** It declared eight columns and filled the wrong one,
+  so the table reads as *"CI is empty"* when the CI verdicts are sitting in the column to the
+  left. A human skimming it would conclude the CI state was unknown. This is **receipts-or-
+  decorative** in its purest form: the data was collected, and its presentation says it is not
+  there.
+
+### The routing rule this earns
+
+**Give a local model the set, not the search.** It handled "for these 26 repos, fetch this field"
+well. It did not handle "find everything that matches". Concretely:
+
+1. **Enumerate the scope in the prompt**, as an explicit list or a bounded range, and state the
+   expected count so the model can check itself against it.
+2. **Make the output machine-checkable** — a fixed column count, and a `TOTAL:` line the caller
+   asserts on. Do not rely on the prose.
+3. **Parse the output and compare it** rather than reading it. Root's comparison found three
+   defects in one pass that a skim would have missed.
+4. **Treat stdout as optional.** The deliverable was the file; the file was there. A wrapper that
+   only watches stdout sees nothing and concludes the job died.
+5. **Cross-check the negative claims.** "0 repos with no workflows" was not merely incomplete,
+   it was **false**, and only a second, independent measurement caught it.
+
+### Locators
+
+| Claim | Source |
+|---|---|
+| The census it produced | `fleet-kb/evidence/2027-01-01/open-pr-census.md` (10,121 bytes, header `2027-01-01T12:03:21Z`) |
+| Root's independent census, 11 minutes earlier | `fleet-kb/evidence/2027-01-01/open-pr-census-root.md` (`2027-01-01T11:51:59Z`) |
+| The 10 repos with no workflows | `fleet-kb/sessions/2027-01-01/01-tasklist.md` section C; `fleet-handoff/reports/ci-inception.md` |
+| The earlier local-model failure (stopped after 3 of 8 receipts) | `fleet-kb/sessions/2027-01-01/00-session-brief.md` |
+| Model and its wiring | `~/.pi/agent/models.json`; `ollama ps` |
+
