@@ -5,6 +5,26 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- `docs/M3_1_FLASH_CAPABILITIES.md` Appendix B — **qwen3-coder-next measured on a real task**
+  (the fleet's own open-PR census), against an independent census taken 11 minutes earlier:
+  58 of 60 rows exactly right and **zero fabrications**, but 24 open PRs missed (500 of 5,754
+  repos scanned, unstated), the CI verdicts written into the wrong column so the `CI` column
+  reads empty, a false "0 repos with no workflows" (the real count is 10), and empty stdout.
+  The routing rule it earns: **give a local model the set, not the search — and parse its output
+  rather than reading it.**
+- `docs/M3_1_FLASH_CAPABILITIES.md` — a cited audit of `MINIMAX_M3_1_FLASH` against the fleet's
+  own history: measured strengths, measured limitations (notably fleet-local confabulation at ~50%),
+  the harness-level hazards any model on this stack hits, and the three-tier routing pattern
+  (M4 for judgment, M3.1-Flash for mechanical execution, local models for bounded work).
+  Every claim carries a `path:line` locator.
+
+### Changed
+- README — added a "Fleet addition — 2027-01-01" section pointing at the capabilities document and
+  stating the routing rule it earns: *route by decision-maturity, not by task size*.
+
 ## [0.2.0] - 2026-08-05
 
 ### Fixed
