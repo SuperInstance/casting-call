@@ -663,6 +663,44 @@ MiniMax **Token Plan limit 2056**) — the fleet fell back to local models and d
 is a living record: add a voice only after you have actually heard it, and mark untested fields
 untested.
 
+
+---
+
+## Fleet addition — 2027-01-01
+
+**The M3.1-Flash entry above says what the atlas *records*. `docs/M3_1_FLASH_CAPABILITIES.md` says
+what was *measured*, and it is a harder document.** It is a cited audit of one model against the
+fleet's own history — 450 lines, every claim carrying a `path:line` locator.
+
+**Why it exists.** The atlas records `weaknesses=[deep_reasoning, hard_audits]` for
+`MINIMAX_M3_1_FLASH`, but it does not record *how* it fails, which is the part that matters at 3 AM.
+The measured failure is sharp and it is fleet-local: **on general knowledge the model is reliable and
+cheap; on fleet-local knowledge it confabulates a crate name about half the time, and it echoes the
+question's wording back as the crate name** — a confabulation that mirrors the prompt is much harder
+to spot by eye than one that invents a plausible name. The rule that follows is the one that should
+survive this document: *never let M3.1-Flash be the sole witness of a fleet-local fact.*
+
+**What the document measures** (from the API-consensus battery, 66 cells):
+
+| Model / run | Correct | Confabulated | Abstained | Missing |
+|---|---|---|---|---|
+| M3.1-Flash — first run | 12 | **4** | 4 | 2 |
+| M3.1-Flash — rerun | 15 | **2** | 5 | 0 |
+| M4 — rerun | 14 | 1 | 7 | 0 |
+| DeepSeek-Flash — rerun | 14 | 0 | 8 | 0 |
+
+It also records the harness-level hazards any model on this stack hits — the `run_code`
+template-literal trap, deferred tools not being top-level in a PTC turn, `tools.edit` exact-match
+anchoring, and read-before-write truncation — and the three-tier routing pattern that fell out of
+the session: **M4** for planning, design and the tough aspects; **M3.1-Flash** for mechanical
+execution whose decisions are already made; **local models** (`qwen3-coder-next` via ollama, and
+Muse once its weights exist) for bounded work where the quota is not needed.
+
+**The rule the document earns.** *Route by decision-maturity, not by task size.* A large task whose
+decisions are already made belongs to M3.1-Flash. A small task whose decision is still open belongs
+to M4. And the companion rule, which the document shows being violated in the wild: *a model that
+reports success has not delivered* — verify on disk, every time.
+
 ---
 
 ## License
